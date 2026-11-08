@@ -23,6 +23,9 @@ const FLOOR_SHARE = 0.6;
 const FLOOR_MARGIN = 0.08;
 /** How much of the drawing's height a label takes, as a share of it. */
 const LABEL_SHARE = 0.15;
+/** How much of the drawing's width the 80% guide's label takes, with some
+ * to spare: about 29% of it, on a phone or a wide screen. */
+const LABEL_SPAN = 0.35;
 
 const el = (name: string, attrs: Record<string, string>) => {
   const node = document.createElementNS(SVG, name);
@@ -101,7 +104,10 @@ export function wornLabel(points: HistoryPoint[]): Label | null {
   const value = WORN * first.design;
   const band = LABEL_SHARE * (max - floor);
   // The start of the line, under where the label is drawn.
-  const start = points.slice(0, Math.max(1, Math.ceil(points.length * 0.2)));
+  const start = points.slice(
+    0,
+    Math.max(1, Math.ceil(points.length * LABEL_SPAN)),
+  );
   const below = start.some((p) => p.full >= value && p.full <= value + band);
   return { value, at: place(value, floor, max), below };
 }

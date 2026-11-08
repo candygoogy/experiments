@@ -131,6 +131,16 @@ describe("wornLabel", () => {
     expect(wornLabel(fall(35300, 29000, 27000))?.below).toBe(true);
   });
 
+  test("under its guide where the line comes down through the label", () => {
+    // Like the example: 98% falling to 57% over 24 weeks. The label runs over
+    // about the first 29% of the drawing; the line is still over it for
+    // the first 20%, and drops into it (36,000 to 39,750) by week 6.
+    const weeks = fall(45000, 44100, 25650, 24);
+    expect(weeks.slice(0, 5).every((p) => p.full > 39750)).toBe(true);
+    expect(weeks[6]?.full).toBeLessThan(39750);
+    expect(wornLabel(weeks)).toEqual({ value: 36000, at: 0.36, below: true });
+  });
+
   test("no original capacity, no guide", () => {
     expect(wornLabel(fall(0, 25650, 25000))).toBeNull();
   });
