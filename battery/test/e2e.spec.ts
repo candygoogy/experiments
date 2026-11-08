@@ -115,9 +115,11 @@ test("two files at once: the first is read, and the page says so", async ({
   await expect(page.locator(".one-file")).toHaveCount(0);
 });
 
-/** Where the dashed line starts, and where the label naming it sits. */
-const labelAndLine = (page: Page) =>
-  page.evaluate(() => {
+/** Where the dashed line starts, and where the label naming it sits, once
+ * the chart is drawn (a busy runner can get here before it is). */
+const labelAndLine = async (page: Page) => {
+  await page.locator(".history svg").waitFor();
+  return page.evaluate(() => {
     const svg = document.querySelector(".history svg") as SVGSVGElement;
     const d = svg.querySelector(".design")?.getAttribute("d") ?? "";
     const y0 = Number(/^M0 ([\d.]+)/.exec(d)?.[1]);
@@ -131,6 +133,7 @@ const labelAndLine = (page: Page) =>
       bottom: t.bottom,
     };
   });
+};
 
 test("the chart's label is the original capacity, beside its dashed line", async ({
   page,
@@ -197,7 +200,8 @@ test("the chart's axis starts above 0, and its foot says where", async ({
     copy.wornLine,
     "20,000\u00a0mWh",
   ]);
-  // The foot's label sits on the axis line, and the 80% label on its guide.
+  // The foot's label sits on the axis line. The 80% label goes under its
+  // guide: this report's line runs through where it would sit above it.
   const at = await page.evaluate(() => {
     const svg = document.querySelector(".history svg") as SVGSVGElement;
     const box = svg.getBoundingClientRect();
@@ -210,11 +214,11 @@ test("the chart's axis starts above 0, and its foot says where", async ({
       axis: box.bottom,
       footBottom: foot?.bottom ?? 0,
       guide: box.top + (y / 200) * box.height,
-      wornBottom: wornTick?.bottom ?? 0,
+      wornTop: wornTick?.top ?? 0,
     };
   });
   expect(Math.abs(at.footBottom + 2 - at.axis)).toBeLessThan(2);
-  expect(Math.abs(at.wornBottom + 2 - at.guide)).toBeLessThan(2);
+  expect(Math.abs(at.wornTop - 4 - at.guide)).toBeLessThan(2);
 });
 
 test("after a report, the zone is one line over a full-width answer", async ({
