@@ -90,10 +90,12 @@ textarea:hover {
   list-style: none;
 }
 
+/* The rule runs the column's full width, like the rules above it; the
+   text keeps to 60ch. */
 .findings li {
   padding-block: var(--sp-3);
+  padding-inline-end: max(0px, 100% - 60ch);
   border-top: var(--rule) solid var(--line);
-  max-width: 60ch;
 }
 
 .findings b {
