@@ -76,14 +76,14 @@ export const FEATURED = [
     blurb: "Windows check-up, printed as a readable receipt",
   },
   {
+    href: `${SITE}/facet`,
+    name: "Facet",
+    blurb: "Snipping Tool replacement that doesn’t make you wait",
+  },
+  {
     href: `${SITE}/featherplay`,
     name: "featherplay",
     blurb: "Native Windows player for YouTube Music, unofficial",
-  },
-  {
-    href: `${SITE}/tellall`,
-    name: "tellall",
-    blurb: "What an image or a text gives away, and a clean copy",
   },
   {
     href: `${SITE}/idiff`,
